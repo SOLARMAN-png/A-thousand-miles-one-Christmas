@@ -13,3 +13,139 @@
     transition: none;
   }
 }
+
+.tour-launch {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d9b87980;
+  border-radius: 999px;
+  background: #351521ee;
+  color: #f8eee3;
+  box-shadow: 0 12px 35px #16091070;
+  padding: 11px 14px;
+  font-size: 9px;
+  letter-spacing: .12em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.tour-launch span {
+  color: #d9b879;
+  font-size: 14px;
+}
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 31;
+  border: 2px solid #f0d39a;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px #12070da6, 0 0 28px #d9b87999;
+  pointer-events: none;
+  transition: top .45s ease, left .45s ease, width .45s ease, height .45s ease;
+}
+
+.tour-tooltip {
+  position: fixed;
+  z-index: 33;
+  box-sizing: border-box;
+  min-height: 160px;
+  border: 1px solid #d9b87955;
+  background: #f1e7da;
+  color: #392029;
+  box-shadow: 0 24px 70px #10060b99;
+  padding: 20px 22px 16px;
+  pointer-events: auto;
+}
+
+.tour-count {
+  color: #a77c4f;
+  font-size: 8px;
+  letter-spacing: .18em;
+  font-weight: 700;
+}
+
+.tour-tooltip h3 {
+  margin: 7px 0 5px;
+  font: 500 22px 'Playfair Display', serif;
+}
+
+.tour-tooltip p {
+  margin: 0 0 14px;
+  color: #765f5d;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.tour-actions,
+.tour-actions > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-actions button {
+  border: 0;
+  cursor: pointer;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.tour-close,
+.tour-back {
+  background: none;
+  color: #806763;
+  padding: 8px 4px;
+}
+
+.tour-next {
+  background: #d9b879;
+  color: #2a1019;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.tour-arrow {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+}
+
+.tour-arrow-top {
+  top: -10px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid #f1e7da;
+}
+
+.tour-arrow-bottom {
+  bottom: -10px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #f1e7da;
+}
+
+@media (max-width: 560px) {
+  .tour-launch {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .tour-tooltip {
+    padding: 17px 18px 14px;
+  }
+}
