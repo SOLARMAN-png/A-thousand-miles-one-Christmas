@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Gift, Heart, Sparkles, Mail, Music2, Star, ArrowDown, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const photos = [
@@ -14,6 +14,23 @@ const letters = [
   { title: 'When you need encouragement', icon: '✧', body: 'I hope you keep believing in yourself and all the good things ahead. You deserve kindness, peaceful days, and reasons to be proud of how far you have come.' },
 ];
 
+function RevealSection({ children, className, id }) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.section
+      id={id}
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y: 34 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
 function Snow() {
   return <div className="snow" aria-hidden="true">{Array.from({length: 34}, (_, i) => <i key={i} style={{left:`${(i*37)%100}%`, animationDelay:`-${(i%11)*1.7}s`, animationDuration:`${9+(i%8)}s`, opacity:.25+(i%5)*.12, width:`${3+(i%3)}px`, height:`${3+(i%3)}px`}} />)}</div>;
 }
@@ -23,15 +40,66 @@ export default function App() {
   const [openLetter, setOpenLetter] = useState(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(null);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   const scrollTo = id => document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
   const nextPhoto = direction => setPhotoIndex((photoIndex + direction + photos.length) % photos.length);
 
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (musicPlaying) {
+      audio.pause();
+      setMusicPlaying(false);
+      return;
+    }
+
+    try {
+      audio.volume = 0;
+      await audio.play();
+      setMusicPlaying(true);
+
+      const fade = window.setInterval(() => {
+        if (audio.volume >= 0.24) {
+          audio.volume = 0.25;
+          window.clearInterval(fade);
+        } else {
+          audio.volume = Math.min(0.25, audio.volume + 0.025);
+        }
+      }, 100);
+    } catch (error) {
+      console.warn('Music could not start:', error);
+    }
+  };
+
+  const openSurprise = async () => {
+    setStarted(true);
+    if (!musicPlaying) await toggleMusic();
+  };
+
   return <main>
+    <audio
+      ref={audioRef}
+      src="/music/just-the-way-you-are.mp3"
+      loop
+      preload="metadata"
+    />
     <Snow />
     <nav className="nav">
       <a className="brand" href="#home"><span className="brand-mark">✳</span> A THOUSAND MILES</a>
       <span className="nav-note">A little Christmas surprise <span>✦</span></span>
+      <button
+        className="music-button"
+        type="button"
+        onClick={toggleMusic}
+        aria-label={musicPlaying ? 'Pause background music' : 'Play background music'}
+      >
+        <Music2 size={16}/>
+        {musicPlaying ? 'Music on' : 'Music off'}
+      </button>
     </nav>
 
     <section className="hero" id="home">
@@ -40,7 +108,7 @@ export default function App() {
         <motion.div initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.8}} className="eyebrow"><span /> CHRISTMAS 2026 <span /></motion.div>
         <motion.h1 initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{delay:.15,duration:.9}}>A thousand miles,<br/><em>one Christmas.</em></motion.h1>
         <motion.p initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:.3,duration:.8}}>For someone who makes the world feel a little warmer, no matter the distance.</motion.p>
-        <motion.button className="gold-button" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:.45}} onClick={()=>setStarted(true)}>
+        <motion.button className="gold-button" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:.45}} onClick={openSurprise}>
           <Gift size={17}/> {started ? 'Your surprise is waiting below' : 'Open your Christmas surprise'} <span>↗</span>
         </motion.button>
         <div className="hero-footnote"><Heart size={13} fill="currentColor"/> Sent with love from Nigeria to the US</div>
@@ -58,18 +126,18 @@ export default function App() {
       <button className="scroll-cue" onClick={()=>scrollTo('note')}><ArrowDown size={15}/> SCROLL TO EXPLORE</button>
     </section>
 
-    <section className={`intro section ${started?'revealed':''}`} id="note">
+    <RevealSection className={`intro section ${started?'revealed':''}`} id="note">
       <div className="section-kicker">01 — A NOTE FOR YOU</div>
       <div className="intro-content">
         <div className="intro-icon"><Heart size={22}/></div>
         <p className="overline">A LITTLE SOMETHING FROM AFAR</p>
         <h2>Some gifts don't<br/>fit inside a box.</h2>
         <p className="intro-text">This one is made of memories, a few words, and all the miles between us. I may not be there to hand you a present, but I wanted to make something that reminds you how appreciated you are.</p>
-        <div className="signature">With warmth, <span> yours truly, TAIWO from Nigeria ♡</span></div>
+        <div className="signature">With warmth, <span> yours truly, TAIWO ♡</span></div>
       </div>
-    </section>
+    </RevealSection>
 
-    <section className="memories section" id="memories">
+    <RevealSection className="memories section" id="memories">
       <div className="section-kicker">02 — LITTLE MOMENTS</div>
       <div className="section-heading"><div><p className="overline">A FEW REASONS TO SMILE</p><h2>Beautiful moments,<br/><em>kept close.</em></h2></div><p className="heading-aside">These are some of my favorite photos of you my queen.</p></div>
       <div className="photo-grid">
@@ -77,17 +145,17 @@ export default function App() {
           <img src={photo.src} alt={`Photo memory ${i+1}`} /><span className="photo-number">0{i+1}</span><span className="photo-caption">{photo.caption} <span>↗</span></span>
         </motion.button>)}
       </div>
-    </section>
+    </RevealSection>
 
-    <section className="letters section" id="letters">
+    <RevealSection className="letters section" id="letters">
       <div className="section-kicker">03 — OPEN WHENEVER</div>
       <div className="letters-head"><p className="overline">A FEW WORDS, JUST FOR YOU</p><h2>For the moments<br/><em>in between.</em></h2><p>Choose a little note. There's no wrong time to open one.</p></div>
       <div className="letter-list">
         {letters.map((letter,i)=><button className="letter-row" key={letter.title} onClick={()=>setOpenLetter(letter)}><span className="letter-icon">{letter.icon}</span><span className="letter-title">{letter.title}</span><span className="letter-open">OPEN NOTE ↗</span></button>)}
       </div>
-    </section>
+    </RevealSection>
 
-    <section className="gift-section section" id="gift">
+    <RevealSection className="gift-section section" id="gift">
       <div className="section-kicker">04 — ONE LAST THING</div>
       <div className="gift-inner">
         <div className="gift-copy"><p className="overline">YOUR LITTLE CHRISTMAS GIFT</p><h2>There's something<br/><em>inside for you.</em></h2><p>No wrapping paper needed. Just tap the gift and let this little surprise unfold.</p></div>
@@ -97,12 +165,18 @@ export default function App() {
         </button>
         <AnimatePresence>{giftOpen&&<motion.div className="gift-reveal" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:8}}><Sparkles size={20}/><p>My wish for you this Christmas:</p><strong>May your days be gentle, your heart be light, and the year ahead bring you beautiful things.</strong><span> Merry Christmas from TAIWO ♡</span></motion.div>}</AnimatePresence>
       </div>
-    </section>
+    </RevealSection>
 
-    <footer className="footer">
+    <motion.footer
+      className="footer"
+      initial={reduceMotion ? false : { opacity: 0, y: 34 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="footer-star">✳</div><p className="overline">FROM NIGERIA, WITH LOVE</p><h2>Different places.<br/><em>Same warm wishes.</em></h2><p className="footer-message">Merry Christmas. I hope this little surprise makes your day brighter.</p>
       <div className="footer-line" /><div className="footer-bottom"><span>MADE WITH ♡, JUST FOR YOU</span><span>CHRISTMAS 2026 · NG → US</span></div>
-    </footer>
+    </motion.footer>
 
     <AnimatePresence>{openLetter&&<motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setOpenLetter(null)}><motion.div className="letter-modal" initial={{y:25,scale:.97}} animate={{y:0,scale:1}} exit={{y:15,scale:.98}} onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setOpenLetter(null)}><X size={18}/></button><span className="modal-flower">{openLetter.icon}</span><p className="overline">A NOTE FOR YOU</p><h3>{openLetter.title}</h3><p>{openLetter.body}</p><span className="modal-sign">With love, always ♡</span></motion.div></motion.div>}</AnimatePresence>
     <AnimatePresence>{photoIndex!==null&&<motion.div className="modal-backdrop photo-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setPhotoIndex(null)}><button className="photo-close" onClick={()=>setPhotoIndex(null)}><X/></button><button className="photo-arrow left" onClick={e=>{e.stopPropagation();nextPhoto(-1)}}><ChevronLeft/></button><motion.div className="lightbox" key={photoIndex} initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}}><img src={photos[photoIndex].src} alt={photos[photoIndex].caption}/><p>{photos[photoIndex].caption}</p></motion.div><button className="photo-arrow right" onClick={e=>{e.stopPropagation();nextPhoto(1)}}><ChevronRight/></button></motion.div>}</AnimatePresence>
